@@ -84,3 +84,4 @@ Proyecto privado para uso empresarial.
 
 **Versión**: 1.0.0  
 **Última actualización**: Enero 2026
+# calculadoradescuentos
