@@ -1,0 +1,475 @@
+---
+---
+
+<!DOCTYPE html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Calculadora de Descuentos - Mini Empresas</title>
+		<meta name="description" content="Calculadora de descuentos para mini empresas" />
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<h1>💰 Calculadora de Descuentos</h1>
+				<p class="subtitle">Herramienta para mini empresas</p>
+			</header>
+
+			<main>
+				<div class="calculator-card">
+					<form id="discountForm">
+						<div class="form-group">
+							<label for="originalPrice">Precio Original ($)</label>
+							<input 
+								type="number" 
+								id="originalPrice" 
+								placeholder="Ej: 1000"
+								step="0.01"
+								min="0"
+								required
+							/>
+						</div>
+
+						<div class="form-group">
+							<label for="discountPercent">Descuento (%)</label>
+							<input 
+								type="number" 
+								id="discountPercent" 
+								placeholder="Ej: 15"
+								step="0.01"
+								min="0"
+								max="100"
+								required
+							/>
+						</div>
+
+						<button type="submit" class="btn-calculate">
+							Calcular Descuento
+						</button>
+					</form>
+
+					<div id="results" class="results hidden">
+						<div class="result-item">
+							<span class="result-label">Descuento:</span>
+							<span class="result-value" id="discountAmount">$0.00</span>
+						</div>
+						<div class="result-item final">
+							<span class="result-label">Precio Final:</span>
+							<span class="result-value" id="finalPrice">$0.00</span>
+						</div>
+						<div class="result-item">
+							<span class="result-label">Ahorro:</span>
+							<span class="result-value saved" id="savings">$0.00</span>
+						</div>
+					</div>
+
+					<button id="clearBtn" class="btn-clear hidden">
+						Limpiar
+					</button>
+				</div>
+
+				<div class="history-section">
+					<h2>📊 Historial de Cálculos</h2>
+					<div id="history" class="history-list">
+						<p class="empty-state">No hay cálculos guardados</p>
+					</div>
+					<button id="clearHistory" class="btn-clear-history hidden">
+						Borrar Historial
+					</button>
+				</div>
+			</main>
+
+			<footer>
+				<p>© 2026 - Herramienta escalable para gestión empresarial</p>
+			</footer>
+		</div>
+
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			:root {
+				--primary: #6366f1;
+				--primary-dark: #4f46e5;
+				--secondary: #10b981;
+				--danger: #ef4444;
+				--background: #f8fafc;
+				--surface: #ffffff;
+				--text: #1e293b;
+				--text-light: #64748b;
+				--border: #e2e8f0;
+				--shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+				--shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+			}
+
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+				background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+				min-height: 100vh;
+				color: var(--text);
+				padding: 1rem;
+			}
+
+			.container {
+				max-width: 800px;
+				margin: 0 auto;
+			}
+
+			header {
+				text-align: center;
+				color: white;
+				margin-bottom: 2rem;
+				padding: 2rem 0;
+			}
+
+			h1 {
+				font-size: 2.5rem;
+				margin-bottom: 0.5rem;
+				text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+			}
+
+			.subtitle {
+				font-size: 1.1rem;
+				opacity: 0.95;
+			}
+
+			main {
+				display: flex;
+				flex-direction: column;
+				gap: 1.5rem;
+			}
+
+			.calculator-card, .history-section {
+				background: var(--surface);
+				border-radius: 1rem;
+				padding: 2rem;
+				box-shadow: var(--shadow-lg);
+			}
+
+			.form-group {
+				margin-bottom: 1.5rem;
+			}
+
+			label {
+				display: block;
+				font-weight: 600;
+				margin-bottom: 0.5rem;
+				color: var(--text);
+			}
+
+			input {
+				width: 100%;
+				padding: 0.875rem;
+				border: 2px solid var(--border);
+				border-radius: 0.5rem;
+				font-size: 1rem;
+				transition: all 0.3s ease;
+			}
+
+			input:focus {
+				outline: none;
+				border-color: var(--primary);
+				box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+			}
+
+			.btn-calculate, .btn-clear, .btn-clear-history {
+				width: 100%;
+				padding: 1rem;
+				border: none;
+				border-radius: 0.5rem;
+				font-size: 1rem;
+				font-weight: 600;
+				cursor: pointer;
+				transition: all 0.3s ease;
+			}
+
+			.btn-calculate {
+				background: var(--primary);
+				color: white;
+				margin-top: 0.5rem;
+			}
+
+			.btn-calculate:hover {
+				background: var(--primary-dark);
+				transform: translateY(-2px);
+				box-shadow: var(--shadow-lg);
+			}
+
+			.btn-clear, .btn-clear-history {
+				background: var(--border);
+				color: var(--text);
+				margin-top: 1rem;
+			}
+
+			.btn-clear:hover, .btn-clear-history:hover {
+				background: var(--danger);
+				color: white;
+			}
+
+			.results {
+				margin-top: 2rem;
+				padding: 1.5rem;
+				background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+				border-radius: 0.75rem;
+				border: 2px solid var(--border);
+			}
+
+			.result-item {
+				display: flex;
+				justify-content: space-between;
+				padding: 0.75rem 0;
+				border-bottom: 1px solid var(--border);
+			}
+
+			.result-item:last-child {
+				border-bottom: none;
+			}
+
+			.result-item.final {
+				font-size: 1.25rem;
+				font-weight: 700;
+				padding: 1rem 0;
+				background: white;
+				padding: 1rem;
+				border-radius: 0.5rem;
+				margin: 0.5rem 0;
+			}
+
+			.result-label {
+				color: var(--text-light);
+				font-weight: 500;
+			}
+
+			.result-value {
+				font-weight: 700;
+				color: var(--primary);
+				font-size: 1.125rem;
+			}
+
+			.result-value.saved {
+				color: var(--secondary);
+			}
+
+			.hidden {
+				display: none;
+			}
+
+			.history-section h2 {
+				margin-bottom: 1rem;
+				color: var(--text);
+				font-size: 1.5rem;
+			}
+
+			.history-list {
+				max-height: 300px;
+				overflow-y: auto;
+			}
+
+			.history-item {
+				padding: 1rem;
+				margin-bottom: 0.75rem;
+				background: var(--background);
+				border-radius: 0.5rem;
+				border-left: 4px solid var(--primary);
+			}
+
+			.history-item-header {
+				display: flex;
+				justify-content: space-between;
+				margin-bottom: 0.5rem;
+				font-weight: 600;
+			}
+
+			.history-item-details {
+				font-size: 0.875rem;
+				color: var(--text-light);
+			}
+
+			.empty-state {
+				text-align: center;
+				color: var(--text-light);
+				padding: 2rem;
+				font-style: italic;
+			}
+
+			footer {
+				text-align: center;
+				margin-top: 2rem;
+				padding: 1.5rem;
+				color: white;
+				opacity: 0.9;
+			}
+
+			/* Responsive Design */
+			@media (max-width: 640px) {
+				h1 {
+					font-size: 2rem;
+				}
+
+				.calculator-card, .history-section {
+					padding: 1.5rem;
+				}
+
+				.result-item.final {
+					font-size: 1.1rem;
+				}
+			}
+
+			@media (min-width: 768px) {
+				body {
+					padding: 2rem;
+				}
+
+				header {
+					padding: 3rem 0;
+				}
+			}
+		</style>
+
+		<script>
+			// Elementos del DOM
+			const form = document.getElementById('discountForm') as HTMLFormElement;
+			const resultsDiv = document.getElementById('results') as HTMLDivElement;
+			const clearBtn = document.getElementById('clearBtn') as HTMLButtonElement;
+			const originalPriceInput = document.getElementById('originalPrice') as HTMLInputElement;
+			const discountPercentInput = document.getElementById('discountPercent') as HTMLInputElement;
+			const discountAmountSpan = document.getElementById('discountAmount') as HTMLSpanElement;
+			const finalPriceSpan = document.getElementById('finalPrice') as HTMLSpanElement;
+			const savingsSpan = document.getElementById('savings') as HTMLSpanElement;
+			const historyDiv = document.getElementById('history') as HTMLDivElement;
+			const clearHistoryBtn = document.getElementById('clearHistory') as HTMLButtonElement;
+
+			// Interface para historial
+			interface CalculationHistory {
+				originalPrice: number;
+				discountPercent: number;
+				discountAmount: number;
+				finalPrice: number;
+				timestamp: string;
+			}
+
+			// Cargar historial desde localStorage
+			function loadHistory(): CalculationHistory[] {
+				const saved = localStorage.getItem('discountHistory');
+				return saved ? JSON.parse(saved) : [];
+			}
+
+			// Guardar historial en localStorage
+			function saveHistory(history: CalculationHistory[]): void {
+				localStorage.setItem('discountHistory', JSON.stringify(history));
+			}
+
+			// Formatear número como moneda
+			function formatCurrency(amount: number): string {
+				return new Intl.NumberFormat('es-MX', {
+					style: 'currency',
+					currency: 'MXN'
+				}).format(amount);
+			}
+
+			// Formatear fecha
+			function formatDate(dateString: string): string {
+				const date = new Date(dateString);
+				return new Intl.DateTimeFormat('es-MX', {
+					day: '2-digit',
+					month: 'short',
+					hour: '2-digit',
+					minute: '2-digit'
+				}).format(date);
+			}
+
+			// Renderizar historial
+			function renderHistory(): void {
+				const history = loadHistory();
+				
+				if (history.length === 0) {
+					historyDiv.innerHTML = '<p class="empty-state">No hay cálculos guardados</p>';
+					clearHistoryBtn.classList.add('hidden');
+					return;
+				}
+
+				clearHistoryBtn.classList.remove('hidden');
+				
+				historyDiv.innerHTML = history.slice().reverse().map(item => `
+					<div class="history-item">
+						<div class="history-item-header">
+							<span>${formatCurrency(item.originalPrice)} - ${item.discountPercent}%</span>
+							<span>${formatDate(item.timestamp)}</span>
+						</div>
+						<div class="history-item-details">
+							Descuento: ${formatCurrency(item.discountAmount)} | 
+							Final: ${formatCurrency(item.finalPrice)}
+						</div>
+					</div>
+				`).join('');
+			}
+
+			// Calcular descuento
+			form.addEventListener('submit', (e) => {
+				e.preventDefault();
+
+				const originalPrice = parseFloat(originalPriceInput.value);
+				const discountPercent = parseFloat(discountPercentInput.value);
+
+				if (isNaN(originalPrice) || isNaN(discountPercent)) {
+					alert('Por favor ingresa valores válidos');
+					return;
+				}
+
+				// Cálculos
+				const discountAmount = (originalPrice * discountPercent) / 100;
+				const finalPrice = originalPrice - discountAmount;
+
+				// Mostrar resultados
+				discountAmountSpan.textContent = formatCurrency(discountAmount);
+				finalPriceSpan.textContent = formatCurrency(finalPrice);
+				savingsSpan.textContent = formatCurrency(discountAmount);
+
+				resultsDiv.classList.remove('hidden');
+				clearBtn.classList.remove('hidden');
+
+				// Guardar en historial
+				const history = loadHistory();
+				history.push({
+					originalPrice,
+					discountPercent,
+					discountAmount,
+					finalPrice,
+					timestamp: new Date().toISOString()
+				});
+
+				// Limitar a últimos 10 cálculos
+				if (history.length > 10) {
+					history.shift();
+				}
+
+				saveHistory(history);
+				renderHistory();
+			});
+
+			// Limpiar formulario
+			clearBtn.addEventListener('click', () => {
+				form.reset();
+				resultsDiv.classList.add('hidden');
+				clearBtn.classList.add('hidden');
+			});
+
+			// Limpiar historial
+			clearHistoryBtn.addEventListener('click', () => {
+				if (confirm('¿Estás seguro de borrar todo el historial?')) {
+					localStorage.removeItem('discountHistory');
+					renderHistory();
+				}
+			});
+
+			// Cargar historial al iniciar
+			renderHistory();
+		</script>
+	</body>
+</html>
